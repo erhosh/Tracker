@@ -5692,6 +5692,7 @@ function fbErrText(e) {
 }
 
 function fbGoogleLogin() {
+  fbLoginClicked = true;
   var auth = firebase.auth();
   var p = new firebase.auth.GoogleAuthProvider();
   p.setCustomParameters({prompt: 'select_account'});
@@ -5751,6 +5752,36 @@ function fbInit() {
   });
 }
 
+// Veri silindikten sonra: giriş yapınca koda gerek kalmadan bulutta kayıtlı en yeni veriyi bulup geri yükler
+var fbLoginClicked = false;
+function fbAutoRestore() {
+  var ask = fbLoginClicked; fbLoginClicked = false;
+  return fbDb.ref('users/' + fbUid + '/tracker').once('value').then(function(snap) {
+    var all = snap.val(); if(!all) return false;
+    var best = null, bc = null, bt = -1;
+    Object.keys(all).forEach(function(c) {
+      var d = all[c] && all[c].data;
+      if(d && d.payload) { var t = Date.parse(d.updatedAt) || 0; if(t > bt) { best = d; bc = c; bt = t; } }
+    });
+    if(!best) return false;
+    var hasLocal = false;
+    try { hasLocal = (mgLoad().goals || []).length > 0; } catch(e) {}
+    if(hasLocal) {
+      if(!ask) return false;
+      if(!confirm('Bulutta (' + new Date(bt).toLocaleString('tr-TR') + ') kayıtlı veri bulundu. Bu cihazdaki veriler buluttakiyle değiştirilsin mi?')) return false;
+    }
+    var parsed = JSON.parse(best.payload);
+    localStorage.setItem(MULTI_KEY, JSON.stringify(parsed));
+    fbSyncCode = bc;
+    localStorage.setItem(FB_CODE_KEY, bc);
+    localStorage.setItem(FB_AUTOSYNC_KEY, 'on');
+    fbSetStatus('✅ Bulut verisi otomatik geri yüklendi (' + new Date(bt).toLocaleString('tr-TR') + ') — yenileniyor…', 'var(--green)');
+    setTimeout(function() { location.reload(); }, 900);
+    return true;
+  }).catch(function(e) { console.warn('fbAutoRestore:', e); return false; });
+}
+try { if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
+
 function fbAfterAuth() {
   try {
     fbDb = firebase.database(fbApp);
@@ -5764,6 +5795,11 @@ function fbAfterAuth() {
     } else {
       var cp = document.getElementById('fb-connect-panel');
       if(cp) cp.style.display = 'block';
+      fbSetStatus('⏳ Buluttaki veri aranıyor…');
+      fbAutoRestore().then(function(done) {
+        if(!done) fbSetStatus('✅ Firebase bağlantısı hazır', 'var(--green)');
+      });
+      return;
     }
     fbSetStatus('✅ Firebase bağlantısı hazır', 'var(--green)');
   } catch(e) {
