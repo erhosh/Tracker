@@ -249,7 +249,7 @@ canvas{max-width:100%}
 
   /* ─── HEADER ─── */
   .h-header {
-    position: sticky; top:0; z-index:100;
+    position: sticky; top:var(--top-off,0px); z-index:100;
     background: rgba(10,10,15,0.85);
     backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--h-border);
@@ -613,16 +613,19 @@ canvas{max-width:100%}
   #h-toast.warn { border-color: var(--h-yellow); color: var(--h-yellow); }
 
 
-.topnav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(8,10,14,0.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,auto);padding:0;}
-.topnav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;color:var(--muted);user-select:none;-webkit-tap-highlight-color:transparent;width:100%;}
+.topnav{position:fixed;bottom:0;left:0;right:0;top:auto;z-index:1000;background:rgba(8,10,14,0.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;padding:0 0 env(safe-area-inset-bottom);-webkit-touch-callout:none;}
+.topnav::-webkit-scrollbar{display:none}
+.topnav-btn{flex:0 0 19%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 2px 7px;cursor:pointer;border-top:2px solid transparent;transition:background 0.2s,color 0.2s;color:var(--muted);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
 .topnav-btn:active{color:var(--text);background:rgba(79,142,255,0.1)}
-.topnav-btn.active{color:var(--accent);border-bottom-color:var(--accent);background:rgba(79,142,255,0.08)}
+.topnav-btn.active{color:var(--accent);border-top-color:var(--accent);background:rgba(79,142,255,0.08)}
+.topnav-btn.dragging{position:relative;z-index:5;background:var(--card2);box-shadow:0 0 18px rgba(0,0,0,0.7);border-radius:10px;transition:none;color:var(--text)}
+.topnav.reordering{overflow-x:hidden}
 .topnav-icon{font-size:20px;line-height:1}
-.topnav-label{font-size:9px;font-family:var(--mono);letter-spacing:0.5px;text-transform:uppercase;white-space:nowrap;font-weight:500}
-.main{margin-left:0!important;flex:1;padding:118px 16px 24px;max-width:100vw!important;}
-.main.with-bar{padding-top:164px;}
+.topnav-label{overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:9px;font-family:var(--mono);letter-spacing:0.5px;text-transform:uppercase;white-space:nowrap;font-weight:500}
+.main{margin-left:0!important;flex:1;padding:12px 16px 90px;max-width:100vw!important;}
+.main.with-bar{padding-top:56px;}
 .h-search-wrap{position:relative;margin-bottom:14px}.h-search-label{font-size:11px;color:var(--h-text3);margin-bottom:6px;letter-spacing:.06em;font-weight:600;display:block}.h-search-input-row{display:flex;gap:8px}.h-search-dropdown{position:absolute;top:100%;left:0;right:0;z-index:200;background:var(--h-surface2);border:1px solid var(--h-accent2);border-radius:10px;margin-top:4px;max-height:220px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.6)}.h-search-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--h-border);transition:background .15s}.h-search-item:last-child{border-bottom:none}.h-search-item:hover{background:var(--h-surface3)}.h-search-item-name{font-size:13px;font-weight:600;margin-bottom:3px}.h-search-item-meta{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--h-text3);display:flex;gap:8px;flex-wrap:wrap}.h-search-item-meta span{background:var(--h-surface3);border-radius:4px;padding:1px 6px;border:1px solid var(--h-border)}.h-search-no-result{padding:12px 14px;font-size:12px;color:var(--h-text3);font-family:'JetBrains Mono',monospace}
-#h-toast{position:fixed;bottom:24px;right:24px;z-index:9999;background:#1c1c28;border:1px solid #353548;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;font-family:'Syne',sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(80px);opacity:0;transition:all .3s;max-width:280px}
+#h-toast{position:fixed;bottom:calc(var(--nav-h,64px) + 16px);right:24px;z-index:9999;background:#1c1c28;border:1px solid #353548;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;font-family:'Syne',sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(80px);opacity:0;transition:all .3s;max-width:280px}
 #h-toast.show{transform:translateY(0);opacity:1}#h-toast.success{border-color:#39d98a;color:#39d98a}#h-toast.error{border-color:#ff4757;color:#ff4757}#h-toast.warn{border-color:#ffd32a;color:#ffd32a}
 
 
@@ -672,13 +675,25 @@ canvas{max-width:100%}
     <span class="topnav-icon">📊</span>
     <span class="topnav-label">Dashboard</span>
   </div>
-  <div class="topnav-btn" id="tnav-hedef" onclick="goTo('hedef')">
-    <span class="topnav-icon">🎯</span>
-    <span class="topnav-label">Hedef</span>
-  </div>
   <div class="topnav-btn" id="tnav-log" onclick="goTo('log')">
     <span class="topnav-icon">✏️</span>
     <span class="topnav-label">Günlük</span>
+  </div>
+  <div class="topnav-btn" id="tnav-history" onclick="goTo('history')">
+    <span class="topnav-icon">📋</span>
+    <span class="topnav-label">Geçmiş</span>
+  </div>
+  <div class="topnav-btn" id="tnav-backup" onclick="goTo('backup')">
+    <span class="topnav-icon">💾</span>
+    <span class="topnav-label">Yedek</span>
+  </div>
+  <div class="topnav-btn" id="tnav-settings" onclick="goTo('settings')">
+    <span class="topnav-icon">⚙️</span>
+    <span class="topnav-label">Ayarlar</span>
+  </div>
+  <div class="topnav-btn" id="tnav-hedef" onclick="goTo('hedef')">
+    <span class="topnav-icon">🎯</span>
+    <span class="topnav-label">Hedef</span>
   </div>
   <div class="topnav-btn" id="tnav-weekly" onclick="goTo('weekly')">
     <span class="topnav-icon">📅</span>
@@ -688,21 +703,9 @@ canvas{max-width:100%}
     <span class="topnav-icon">🗓️</span>
     <span class="topnav-label">Aylık</span>
   </div>
-  <div class="topnav-btn" id="tnav-history" onclick="goTo('history')">
-    <span class="topnav-icon">📋</span>
-    <span class="topnav-label">Geçmiş</span>
-  </div>
   <div class="topnav-btn" id="tnav-report" onclick="goTo('report')">
     <span class="topnav-icon">📈</span>
     <span class="topnav-label">Rapor</span>
-  </div>
-  <div class="topnav-btn" id="tnav-backup" onclick="goTo('backup')">
-    <span class="topnav-icon">💾</span>
-    <span class="topnav-label">Yedek</span>
-  </div>
-  <div class="topnav-btn" id="tnav-settings" onclick="goTo('settings')">
-    <span class="topnav-icon">⚙️</span>
-    <span class="topnav-label">Ayarlar</span>
   </div>
 </nav>
 
@@ -714,7 +717,7 @@ canvas{max-width:100%}
   <button onclick="goalNav(1)" style="background:var(--card);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:12px;padding:4px 8px;border-radius:6px;cursor:pointer;flex-shrink:0">›</button>
 </div>
 
-<div id="toast" style="position:fixed;bottom:24px;right:24px;z-index:9999;background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(80px);opacity:0;transition:all .3s;max-width:280px"></div>
+<div id="toast" style="position:fixed;bottom:calc(var(--nav-h,64px) + 16px);right:24px;z-index:9999;background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(80px);opacity:0;transition:all .3s;max-width:280px"></div>
 
 <div class="main">
 
@@ -1141,7 +1144,7 @@ canvas{max-width:100%}
 <!-- HEDEF TAKİP (Görev) -->
 <div class="page" id="page-hedef">
   <div class="hedef-app">
-    <div id="h-toast" style="position:fixed;bottom:24px;right:24px;z-index:9999;background:#1c1c28;border:1px solid #353548;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;font-family:'Syne',sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(80px);opacity:0;transition:all .3s;max-width:280px"></div>
+    <div id="h-toast" style="position:fixed;bottom:calc(var(--nav-h,64px) + 16px);right:24px;z-index:9999;background:#1c1c28;border:1px solid #353548;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;font-family:'Syne',sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(80px);opacity:0;transition:all .3s;max-width:280px"></div>
     <div class="h-header">
       <div class="h-nav" style="flex:1">
         <button class="h-nav-btn active" onclick="htp_showTab('tracker')">Görev Takip</button>
@@ -1295,7 +1298,7 @@ canvas{max-width:100%}
 </div><!-- /app -->
 
 <!-- PWA Install Banner -->
-<div id="pwa-install-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:linear-gradient(135deg,#0e1118,#111520);border-top:1px solid #1e2538;padding:14px 20px;z-index:9999;align-items:center;gap:12px;box-shadow:0 -4px 24px rgba(0,0,0,0.5)">
+<div id="pwa-install-banner" style="display:none;position:fixed;bottom:var(--nav-h,64px);left:0;right:0;background:linear-gradient(135deg,#0e1118,#111520);border-top:1px solid #1e2538;padding:14px 20px;z-index:9999;align-items:center;gap:12px;box-shadow:0 -4px 24px rgba(0,0,0,0.5)">
   <div style="flex:1">
     <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;color:#4f8eff">Tracker'ı Yükle</div>
     <div style="font-size:11px;color:#64748b;font-family:'DM Mono',monospace;margin-top:2px">Ana ekrana ekle, internet olmadan çalışır</div>
@@ -2278,7 +2281,7 @@ function htp_dateNav(dir) {
   htp_onDateChange(newDate);
 }
 
-// Üst menü + hedef çubuğu yüksekliğine göre içerik boşluğunu ayarla (başlık altta kalmasın)
+// Alt menü + üstteki hedef çubuğu yüksekliğine göre içerik boşluğunu ayarla
 function layoutTopBars() {
   var nav = document.getElementById('topnav');
   var bar = document.getElementById('global-goal-bar');
@@ -2286,10 +2289,138 @@ function layoutTopBars() {
   if(!nav || !main) return;
   var navH = nav.getBoundingClientRect().height;
   var barOn = bar && bar.style.display !== 'none';
-  if(barOn) bar.style.top = navH + 'px';
+  if(bar) bar.style.top = '0px';
   var barH = barOn ? bar.getBoundingClientRect().height : 0;
-  main.style.setProperty('padding-top', (navH + barH + 12) + 'px', 'important');
+  var root = document.documentElement.style;
+  root.setProperty('--nav-h', navH + 'px');
+  root.setProperty('--top-off', barH + 'px');
+  main.style.setProperty('padding-top', (barH + 12) + 'px', 'important');
+  main.style.setProperty('padding-bottom', (navH + 16) + 'px', 'important');
 }
+
+// ── Alt sekme çubuğu: sıralama (uzun bas + sürükle) ──
+var NAV_ORDER_KEY = 'nav_order_v1';
+var NAV_DEFAULT = ['dashboard','log','history','backup','settings','hedef','weekly','monthly','report'];
+function navLoadOrder() {
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(NAV_ORDER_KEY) || 'null'); } catch(e) {}
+  var order = [];
+  if(Array.isArray(saved)) saved.forEach(function(id){ if(NAV_DEFAULT.indexOf(id) > -1 && order.indexOf(id) < 0) order.push(id); });
+  NAV_DEFAULT.forEach(function(id){ if(order.indexOf(id) < 0) order.push(id); });
+  return order;
+}
+function navApplyOrder() {
+  var nav = document.getElementById('topnav');
+  if(!nav) return;
+  navLoadOrder().forEach(function(id){
+    var b = document.getElementById('tnav-' + id);
+    if(b) nav.appendChild(b);
+  });
+}
+function navSaveOrder() {
+  var ids = Array.prototype.map.call(document.querySelectorAll('#topnav .topnav-btn'), function(b){ return b.id.replace('tnav-',''); });
+  try { localStorage.setItem(NAV_ORDER_KEY, JSON.stringify(ids)); } catch(e) {}
+}
+function navInitDrag() {
+  var nav = document.getElementById('topnav');
+  if(!nav) return;
+  var timer = null, dragEl = null, dragging = false, sx = 0, sy = 0, lastX = 0, suppressClick = false, raf = null;
+
+  function cancelTimer() { if(timer) { clearTimeout(timer); timer = null; } }
+  function place() {
+    if(!dragEl) return;
+    var sibs = Array.prototype.slice.call(nav.querySelectorAll('.topnav-btn'));
+    // Parmağın altındaki kardeşi bul ve yer değiştir
+    for(var i = 0; i < sibs.length; i++) {
+      var el = sibs[i];
+      if(el === dragEl) continue;
+      var r = el.getBoundingClientRect();
+      if(lastX >= r.left && lastX <= r.right) {
+        var idxD = sibs.indexOf(dragEl);
+        if(idxD < i) nav.insertBefore(dragEl, el.nextSibling);
+        else nav.insertBefore(dragEl, el);
+        break;
+      }
+    }
+    // Sürüklenen butonu parmağın altında tut
+    dragEl.style.transform = 'none';
+    var rr = dragEl.getBoundingClientRect();
+    var dx = lastX - (rr.left + rr.width / 2);
+    dragEl.style.transform = 'translateX(' + dx + 'px) scale(1.08)';
+  }
+  function autoScroll() {
+    if(!dragging) return;
+    var nr = nav.getBoundingClientRect();
+    var edge = 40, step = 0;
+    if(lastX < nr.left + edge) step = -7; else if(lastX > nr.right - edge) step = 7;
+    if(step) { nav.scrollLeft += step; place(); }
+    raf = requestAnimationFrame(autoScroll);
+  }
+  function beginDrag() {
+    timer = null;
+    if(!dragEl) return;
+    dragging = true;
+    nav.classList.add('reordering');
+    dragEl.classList.add('dragging');
+    if(navigator.vibrate) { try { navigator.vibrate(25); } catch(e) {} }
+    place();
+    raf = requestAnimationFrame(autoScroll);
+  }
+  function start(btn, x, y) {
+    dragEl = btn; sx = x; sy = y; lastX = x; dragging = false;
+    cancelTimer();
+    timer = setTimeout(beginDrag, 380);
+  }
+  function move(x, y, ev) {
+    if(!dragEl) return;
+    if(!dragging) {
+      if(Math.abs(x - sx) > 8 || Math.abs(y - sy) > 8) { cancelTimer(); dragEl = null; }
+      return;
+    }
+    if(ev && ev.cancelable) ev.preventDefault();
+    lastX = x;
+    place();
+  }
+  function end() {
+    cancelTimer();
+    if(raf) { cancelAnimationFrame(raf); raf = null; }
+    if(dragging && dragEl) {
+      dragEl.classList.remove('dragging');
+      dragEl.style.transform = '';
+      nav.classList.remove('reordering');
+      navSaveOrder();
+      suppressClick = true;
+      setTimeout(function(){ suppressClick = false; }, 350);
+    }
+    dragging = false; dragEl = null;
+  }
+
+  nav.addEventListener('touchstart', function(e) {
+    var b = e.target.closest('.topnav-btn'); if(!b || e.touches.length !== 1) return;
+    start(b, e.touches[0].clientX, e.touches[0].clientY);
+  }, {passive: true});
+  nav.addEventListener('touchmove', function(e) {
+    if(e.touches.length) move(e.touches[0].clientX, e.touches[0].clientY, e);
+  }, {passive: false});
+  nav.addEventListener('touchend', end);
+  nav.addEventListener('touchcancel', end);
+
+  // Masaüstü (fare)
+  nav.addEventListener('mousedown', function(e) {
+    if(e.button !== 0) return;
+    var b = e.target.closest('.topnav-btn'); if(!b) return;
+    start(b, e.clientX, e.clientY);
+  });
+  document.addEventListener('mousemove', function(e) { move(e.clientX, e.clientY, e); });
+  document.addEventListener('mouseup', end);
+
+  // Sürükleme sonrası oluşan tıklamayı ve uzun basma menüsünü engelle
+  nav.addEventListener('click', function(e) {
+    if(suppressClick) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  nav.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+}
+
 function goTo(page) {
   document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
   document.querySelectorAll('.topnav-btn').forEach(function(n){n.classList.remove('active');});
@@ -2305,8 +2436,7 @@ function goTo(page) {
   } else {
     if(gbar) {
       gbar.style.display = 'flex';
-      var navEl = document.getElementById('topnav');
-      if(navEl) gbar.style.top = navEl.getBoundingClientRect().height + 'px';
+      gbar.style.top = '0px';
     }
     if(mainEl) mainEl.classList.add('with-bar');
   }
@@ -2329,12 +2459,9 @@ function goTo(page) {
 function renderGlobalGoalBar() {
   var sel = document.getElementById('global-goal-select');
   if(!sel) return;
-  // bar'ı topnav'ın hemen altına konumlandır
-  var nav = document.getElementById('topnav');
+  // hedef çubuğu en üstte
   var bar = document.getElementById('global-goal-bar');
-  if(nav && bar) {
-    bar.style.top = nav.getBoundingClientRect().height + 'px';
-  }
+  if(bar) bar.style.top = '0px';
   var data = mgLoad();
   var activeId = data.activeGoalId;
   // Dropdown seçili değeri: htpFilterGoalId varsa onu kullan
@@ -6126,17 +6253,9 @@ document.addEventListener('DOMContentLoaded',function(){
   window.addEventListener('load', layoutTopBars);
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(layoutTopBars);
   setTimeout(layoutTopBars, 50);
-  setTimeout(function() {
-    var nav2 = document.getElementById('topnav');
-    var bar2 = document.getElementById('global-goal-bar');
-    if(nav2 && bar2) {
-      var navH = nav2.getBoundingClientRect().height;
-      var barH = bar2.getBoundingClientRect().height || 46;
-      var style = document.getElementById('dynamic-bar-style');
-      if(!style) { style = document.createElement('style'); style.id='dynamic-bar-style'; document.head.appendChild(style); }
-      style.textContent = '.main{padding-top:' + (navH+4) + 'px!important;} .main.with-bar{padding-top:' + (navH+barH+4) + 'px!important;}';
-    }
-  }, 100);
+  setTimeout(layoutTopBars, 400);
+  navApplyOrder();
+  navInitDrag();
   // Dashboard'da global bar gizli
   var gbarInit = document.getElementById('global-goal-bar');
   if(gbarInit) gbarInit.style.display = 'none';
