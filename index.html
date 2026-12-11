@@ -710,7 +710,7 @@ canvas{max-width:100%}
 </nav>
 
 <!-- Global Hedef Seçici Bar -->
-<div id="global-goal-bar" style="position:fixed;top:0;left:0;right:0;z-index:900;background:var(--bg2);border-bottom:1px solid var(--border);padding:6px 12px;display:flex;align-items:center;gap:6px;overflow:hidden;box-sizing:border-box">
+<div id="global-goal-bar" style="position:fixed;top:0;left:0;right:0;z-index:900;background:var(--bg2);border-bottom:1px solid var(--border);padding:16px 12px 8px;display:flex;align-items:center;gap:6px;overflow:hidden;box-sizing:border-box">
   <span style="font-size:11px;color:var(--muted);font-family:var(--mono);white-space:nowrap;flex-shrink:0">🎯</span>
   <button onclick="goalNav(-1)" style="background:var(--card);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:12px;padding:4px 8px;border-radius:6px;cursor:pointer;flex-shrink:0">‹</button>
   <select id="global-goal-select" onchange="switchGoalFromDropdown(this.value)" style="flex:1;min-width:0;max-width:100%;background:var(--card);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:12px;padding:5px 8px;border-radius:8px;outline:none;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></select>
@@ -2294,7 +2294,8 @@ function layoutTopBars() {
   var root = document.documentElement.style;
   root.setProperty('--nav-h', navH + 'px');
   root.setProperty('--top-off', barH + 'px');
-  main.style.setProperty('padding-top', (barH + 12) + 'px', 'important');
+  // Hedef çubuğu yoksa (Dashboard vb.) üstte rahat bir boşluk bırak
+  main.style.setProperty('padding-top', (barOn ? barH + 12 : 28) + 'px', 'important');
   main.style.setProperty('padding-bottom', (navH + 16) + 'px', 'important');
 }
 
@@ -4032,6 +4033,14 @@ function renderHCompResult() {
 }
 
 var historyFilterText = '';
+var historyFilterFold = '';
+// Arama için normalize: Türkçe kurallarıyla küçült, ı/İ/I/i hepsini 'i' say
+function foldText(t) {
+  return String(t||'').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/i̇/g,'i');
+}
+function escHtmlHist(t) {
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
 var historyOpenDays = {};
 
 function toggleHistoryDay(d) {
@@ -4044,7 +4053,8 @@ function toggleHistoryDay(d) {
 
 function filterHistory() {
   var inp = document.getElementById('history-filter');
-  historyFilterText = inp ? inp.value.trim().toLowerCase() : '';
+  historyFilterText = inp ? inp.value.trim() : '';
+  historyFilterFold = foldText(historyFilterText);
   renderHistory();
 }
 
@@ -4052,6 +4062,7 @@ function clearHistoryFilter() {
   var inp = document.getElementById('history-filter');
   if(inp) inp.value = '';
   historyFilterText = '';
+  historyFilterFold = '';
   renderHistory();
 }
 
@@ -4239,8 +4250,8 @@ function renderHistory() {
     var dayEntries = (l.entries && l.entries.length) ? l.entries : null;
     if(dayEntries) {
       dayEntries.forEach(function(e) {
-        var note = (e.note||'').toLowerCase();
-        if(note.indexOf(historyFilterText) > -1) {
+        var note = foldText(e.note);
+        if(note.indexOf(historyFilterFold) > -1) {
           var vals = {};
           g.categories.forEach(function(cat){ if(e[cat.id]) vals[cat.id]=e[cat.id]; });
           matches.push({date:d, note:e.note||'', ts:e.ts||null, vals:vals});
@@ -4248,8 +4259,8 @@ function renderHistory() {
       });
     } else {
       // Eski format: entries yok, gün bazlı not
-      var note2 = (l.note||'').toLowerCase();
-      if(note2.indexOf(historyFilterText) > -1) {
+      var note2 = foldText(l.note);
+      if(note2.indexOf(historyFilterFold) > -1) {
         var vals2 = {};
         g.categories.forEach(function(cat){ if(l[cat.id]) vals2[cat.id]=l[cat.id]; });
         matches.push({date:d, note:l.note||'', ts:null, vals:vals2});
@@ -4266,7 +4277,7 @@ function renderHistory() {
   // ── Birim bazlı toplamlar ──
   if(sumEl) {
     if(!matches.length) {
-      sumEl.innerHTML='<div style="font-size:12px;color:var(--muted);font-family:var(--mono);padding:6px 0">"'+historyFilterText+'" için sonuç bulunamadı.</div>';
+      sumEl.innerHTML='<div style="font-size:12px;color:var(--muted);font-family:var(--mono);padding:6px 0">"'+escHtmlHist(historyFilterText)+'" için sonuç bulunamadı.</div>';
     } else {
       var unitTotals = {};
       g.categories.forEach(function(cat) {
@@ -4283,7 +4294,7 @@ function renderHistory() {
 
       var summaryHtml = '<div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;">'
         +'<div style="font-size:9px;font-family:var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">'
-        +'📊 "'+historyFilterText+'" — '+matches.length+' kayıt</div>'
+        +'📊 "'+escHtmlHist(historyFilterText)+'" — '+matches.length+' kayıt</div>'
         +'<div style="display:flex;flex-wrap:wrap;gap:10px">';
 
       var unitKeysH = Object.keys(unitTotals);
@@ -4305,7 +4316,7 @@ function renderHistory() {
 
   // ── Eşleşen kayıt listesi ──
   if(!matches.length) {
-    wrap.innerHTML='<div class="nodata"><div class="nodata-icon">🔍</div>"'+historyFilterText+'" ile eşleşen kayıt bulunamadı</div>';
+    wrap.innerHTML='<div class="nodata"><div class="nodata-icon">🔍</div>"'+escHtmlHist(historyFilterText)+'" ile eşleşen kayıt bulunamadı</div>';
     return;
   }
 
