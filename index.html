@@ -2900,6 +2900,28 @@ function renderDash() {
     +'<div style="font-size:11px;color:var(--muted2);font-family:var(--mono)">gün üst üste</div>'
     +'</div>';
 
+  // Günlük miktar kutucuğu: hedef ÷ planlanan gün (kümülatif / telafili değil, düz gün başına düşen)
+  var dpTotalDays = goalActiveTotalDays(g);
+  var dpCats = g.categories.filter(function(cat){ return cat.target > 0; });
+  if(dpTotalDays > 0 && dpCats.length) {
+    var dpSingle = dpCats.length === 1;
+    var dpBody = dpCats.map(function(cat) {
+      var perDay = Math.round(cat.target / dpTotalDays);
+      if(dpSingle) {
+        return '<div style="font-family:var(--display);font-size:32px;letter-spacing:1px;color:var(--text);line-height:1;margin-bottom:6px">'+fmtVal(perDay,cat.unit)+fmtSub(perDay,cat.unit,cat)+'</div>'
+          +'<div style="font-size:11px;color:var(--muted2);font-family:var(--mono)">'+(cat.icon||'')+' '+cat.name+' / gün</div>';
+      }
+      return '<div style="margin-bottom:8px">'
+        +'<div style="font-size:10px;color:var(--muted2);font-family:var(--mono)">'+(cat.icon||'')+' '+cat.name+'</div>'
+        +'<div style="font-family:var(--display);font-size:22px;letter-spacing:1px;color:var(--text);line-height:1.1">'+fmtVal(perDay,cat.unit)+'</div>'
+        +'</div>';
+    }).join('');
+    statsHtml += '<div style="background:var(--card);border:1px solid var(--border);border-top:3px solid var(--teal);border-radius:12px;padding:18px 16px;">'
+      +'<div style="font-size:9px;font-family:var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">GÜNLÜK MİKTAR</div>'
+      +dpBody
+      +'</div>';
+  }
+
 
   // Geçen günlere göre beklenen / yapılan / fark kutucuğu
   if(elapsed > 0 && !isOpenEnded && !isFailedGoal && !isCompletedGoal) {
