@@ -615,6 +615,8 @@ canvas{max-width:100%}
 
 .topnav{position:fixed;bottom:0;left:0;right:0;top:auto;z-index:1000;background:rgba(8,10,14,0.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;padding:0 0 env(safe-area-inset-bottom);-webkit-touch-callout:none;}
 .topnav::-webkit-scrollbar{display:none}
+.topnav,.topnav *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.topnav{touch-action:pan-x}
 .topnav-btn{flex:0 0 19%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 2px 7px;cursor:pointer;border-top:2px solid transparent;transition:background 0.2s,color 0.2s;color:var(--muted);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
 .topnav-btn:active{color:var(--text);background:rgba(79,142,255,0.1)}
 .topnav-btn.active{color:var(--accent);border-top-color:var(--accent);background:rgba(79,142,255,0.08)}
@@ -625,7 +627,7 @@ canvas{max-width:100%}
 .main{margin-left:0!important;flex:1;padding:12px 16px 90px;max-width:100vw!important;}
 .main.with-bar{padding-top:56px;}
 .h-search-wrap{position:relative;margin-bottom:14px}.h-search-label{font-size:11px;color:var(--h-text3);margin-bottom:6px;letter-spacing:.06em;font-weight:600;display:block}.h-search-input-row{display:flex;gap:8px}.h-search-dropdown{position:absolute;top:100%;left:0;right:0;z-index:200;background:var(--h-surface2);border:1px solid var(--h-accent2);border-radius:10px;margin-top:4px;max-height:220px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.6)}.h-search-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--h-border);transition:background .15s}.h-search-item:last-child{border-bottom:none}.h-search-item:hover{background:var(--h-surface3)}.h-search-item-name{font-size:13px;font-weight:600;margin-bottom:3px}.h-search-item-meta{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--h-text3);display:flex;gap:8px;flex-wrap:wrap}.h-search-item-meta span{background:var(--h-surface3);border-radius:4px;padding:1px 6px;border:1px solid var(--h-border)}.h-search-no-result{padding:12px 14px;font-size:12px;color:var(--h-text3);font-family:'JetBrains Mono',monospace}
-#h-toast{position:fixed;bottom:calc(var(--nav-h,64px) + 16px);right:24px;z-index:9999;background:#1c1c28;border:1px solid #353548;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;font-family:'Syne',sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(80px);opacity:0;transition:all .3s;max-width:280px}
+#h-toast{-webkit-user-select:none;user-select:none;pointer-events:none;position:fixed;bottom:calc(var(--nav-h,64px) + 16px);right:24px;z-index:9999;background:#1c1c28;border:1px solid #353548;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;font-family:'Syne',sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(80px);opacity:0;transition:all .3s;max-width:280px}
 #h-toast.show{transform:translateY(0);opacity:1}#h-toast.success{border-color:#39d98a;color:#39d98a}#h-toast.error{border-color:#ff4757;color:#ff4757}#h-toast.warn{border-color:#ffd32a;color:#ffd32a}
 
 
@@ -2363,6 +2365,7 @@ function navInitDrag() {
     dragging = true;
     nav.classList.add('reordering');
     dragEl.classList.add('dragging');
+    try { var _s = window.getSelection(); if(_s) _s.removeAllRanges(); } catch(e) {}
     if(navigator.vibrate) { try { navigator.vibrate(25); } catch(e) {} }
     place();
     raf = requestAnimationFrame(autoScroll);
@@ -2420,6 +2423,15 @@ function navInitDrag() {
     if(suppressClick) { e.stopPropagation(); e.preventDefault(); }
   }, true);
   nav.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+  nav.addEventListener('selectstart', function(e) { e.preventDefault(); });
+  // Chrome "Touch to Search" paneli: çubuğa dokunulunca varsa seçimi temizle
+  function clearSel() { try { var sel = window.getSelection && window.getSelection(); if(sel && sel.rangeCount) sel.removeAllRanges(); } catch(e) {} }
+  nav.addEventListener('touchstart', clearSel, {passive: true});
+  nav.addEventListener('touchend', function(){ setTimeout(clearSel, 0); }, {passive: true});
+  document.addEventListener('selectionchange', function() {
+    var sel = window.getSelection && window.getSelection();
+    if(sel && sel.rangeCount && sel.anchorNode && nav.contains(sel.anchorNode)) clearSel();
+  });
 }
 
 function goTo(page) {
